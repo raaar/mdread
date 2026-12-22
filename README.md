@@ -1,6 +1,14 @@
+<img src="public/icon.svg" alt="mdread logo" width="120">
+
 # mdread
 
-A read-only, offline reader for an Obsidian-style markdown wiki stored in Dropbox. Made for the phone.
+Your markdown notes, in your pocket. mdread is a read-only, offline reader for an Obsidian-style wiki stored in Dropbox, with a clean, Notion-like look made for the phone.
+
+- Browse folders as pages, with an emoji for each note
+- Follow links, backlinks and tags
+- Search every note, even offline
+
+**[Open mdread](https://raaar.github.io/mdread/)**
 
 It is a static web app without a backend. You sign in on Dropbox's own page, choose a folder, and the notes are copied to your device. Nothing is ever written to Dropbox.
 
