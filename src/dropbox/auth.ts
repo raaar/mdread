@@ -43,6 +43,18 @@ export function createAuth({ appKey, store, fetch, now = Date.now }: Options) {
     }
   }
 
+  /** The session, unless it was made for another Dropbox app: Dropbox would refuse to renew it. */
+  const currentSession = async () => ((await store.getMeta('appKey')) === appKey ? store.getMeta('session') : undefined)
+
+  /** Another Dropbox app may see other folders, so its wiki folder has to be chosen again. */
+  async function leaveOtherApp() {
+    if ((await store.getMeta('appKey')) === appKey) return
+    const session = await store.getMeta('session')
+    if (session && isFresh(session)) await revoke(session).catch(() => undefined)
+    await store.clearWiki()
+    await store.deleteMeta('wikiFolder')
+  }
+
   const isFresh = (session: Session) => now() < session.expiresAt - EXPIRY_MARGIN_MS
 
   async function revoke(session: Session) {
@@ -63,12 +75,15 @@ export function createAuth({ appKey, store, fetch, now = Date.now }: Options) {
     })
     if (response.status === 400) throw new Error('Dropbox did not accept the code. Please try again.')
     if (!response.ok) throw new Error(`Dropbox sign-in failed (${response.status}). Please try again.`)
-    await store.setMeta('session', await readSession(response))
+    const session = await readSession(response)
+    await leaveOtherApp()
+    await store.setMeta('session', session)
+    await store.setMeta('appKey', appKey)
     await store.deleteMeta('pendingSignIn')
   }
 
   async function refresh(): Promise<string> {
-    const session = await store.getMeta('session')
+    const session = await currentSession()
     if (!session) throw new SignInRequiredError()
     const response = await requestRefresh(session)
     if (response.status === 400 || response.status === 401) {
@@ -117,10 +132,10 @@ export function createAuth({ appKey, store, fetch, now = Date.now }: Options) {
 
     completeWithCode: (code: string) => exchange(code.trim()),
 
-    isSignedIn: async () => (await store.getMeta('session')) !== undefined,
+    isSignedIn: async () => (await currentSession()) !== undefined,
 
     async accessToken({ forceRefresh = false } = {}): Promise<string> {
-      const session = await store.getMeta('session')
+      const session = await currentSession()
       if (!session) throw new SignInRequiredError()
       if (!forceRefresh && isFresh(session)) return session.accessToken
       refreshing ??= refresh().finally(() => (refreshing = undefined))

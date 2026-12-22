@@ -192,7 +192,7 @@ export function Settings() {
       </header>
       <main className={css.page}>
         <h2>Wiki folder</h2>
-        <p className={css.muted}>{library?.root.path || 'All of Dropbox'}</p>
+        <p className={css.muted}>{library?.root.path || 'Everything this app can see in Dropbox'}</p>
         <p className={css.muted}>
           {library?.notes.size ?? 0} notes
           {storage.data != null && `, ${(storage.data / 1_000_000).toFixed(1)} MB on this device`}

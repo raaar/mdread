@@ -71,7 +71,7 @@ const callbackRoute = createRoute({
   // Runs in the loader, not in an effect, because the code can be used only once.
   loader: async ({ context, location }) => {
     await context.auth.completeRedirect(new URLSearchParams(location.searchStr))
-    await context.queryClient.invalidateQueries({ queryKey: ['setup'] })
+    await context.queryClient.invalidateQueries()
     throw redirect({ to: '/', replace: true })
   },
   errorComponent: ({ error }) => <Message text={messageOf(error)} back="Back to sign-in" />,

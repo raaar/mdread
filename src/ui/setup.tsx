@@ -27,7 +27,7 @@ export function SignIn() {
   const finish = useMutation({
     mutationFn: () => auth.completeWithCode(code),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['setup'] })
+      await queryClient.invalidateQueries()
       await navigate({ to: '/' })
     },
   })
@@ -74,7 +74,7 @@ export function SignIn() {
 export function FolderPicker() {
   const { api, store, queryClient } = useServices()
   const [trail, setTrail] = useState<WikiFolder[]>([])
-  const current = trail.at(-1) ?? { path: '', name: 'Dropbox' }
+  const current = trail.at(-1) ?? { path: '', name: 'Notes' }
   const listing = useQuery({
     queryKey: ['dropbox-folder', current.path],
     queryFn: () => api.listFolder(current.path),
@@ -93,7 +93,7 @@ export function FolderPicker() {
             ‹
           </button>
         )}
-        <span className={css.barTitle}>{current.name}</span>
+        <span className={css.barTitle}>{trail.length ? current.name : 'Dropbox'}</span>
       </header>
       <main className={css.page}>
         <h1>Choose your wiki folder</h1>
@@ -125,7 +125,7 @@ export function FolderPicker() {
       </main>
       <footer className={css.footer}>
         <button className={css.primary} onClick={() => choose.mutate()} disabled={!listing.isSuccess}>
-          Use “{current.name}”
+          {trail.length ? `Use “${current.name}”` : 'Use everything here'}
         </button>
       </footer>
     </>

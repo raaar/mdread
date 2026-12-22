@@ -36,6 +36,8 @@ export type NoteRecord = NoteInfo & { id: string; rev: string }
 type Meta = {
   session: Session
   pendingSignIn: PendingSignIn
+  /** The Dropbox app the session belongs to. */
+  appKey: string
   wikiFolder: WikiFolder
   cursor: string
   lastSync: number

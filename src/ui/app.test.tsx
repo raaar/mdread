@@ -70,6 +70,7 @@ const record = (path: string) => ({ kind: 'file' as const, id: path.split('/').a
 /** A wiki that was synced earlier. */
 async function synced(files: Record<string, string>) {
   await store.setMeta('session', session)
+  await store.setMeta('appKey', 'key')
   await store.setMeta('wikiFolder', { path: '/Wiki', name: 'Wiki' })
   await store.applyChanges(Object.keys(files).map((name) => record(`/Wiki/${name}`)), 'c')
   for (const [name, text] of Object.entries(files)) {
@@ -95,6 +96,7 @@ test('signs in with a pasted code and moves on to choosing a folder', async () =
 
 test('browses into a nested folder, chooses it and shows its contents', async () => {
   await store.setMeta('session', session)
+  await store.setMeta('appKey', 'key')
   download = async () => new Blob(['# Hi'])
   open()
   fireEvent.click(await screen.findByRole('button', { name: 'Notes' }))
@@ -103,6 +105,28 @@ test('browses into a nested folder, chooses it and shows its contents', async ()
   fireEvent.click(screen.getByRole('button', { name: 'Use “Wiki”' }))
   expect(await screen.findByRole('link', { name: /Home/ })).toBeTruthy()
   expect(await store.getMeta('wikiFolder')).toEqual({ path: '/Notes/Wiki', name: 'Wiki' })
+})
+
+test('the top folder can be chosen, as an app folder may hold the notes directly', async () => {
+  await store.setMeta('session', session)
+  await store.setMeta('appKey', 'key')
+  open()
+  await screen.findByRole('button', { name: 'Notes' })
+  fireEvent.click(screen.getByRole('button', { name: 'Use everything here' }))
+  await waitFor(async () => expect(await store.getMeta('wikiFolder')).toEqual({ path: '', name: 'Notes' }))
+})
+
+test('after a switch to another Dropbox app, notes stay readable until signing in again', async () => {
+  await synced({ 'A.md': 'x' })
+  await store.setMeta('appKey', 'old-key')
+  open()
+  expect(await screen.findByRole('link', { name: 'A' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('link', { name: /Sign in again/ }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Use a code instead' }))
+  fireEvent.change(await screen.findByLabelText('Code'), { target: { value: 'abc' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Finish sign-in' }))
+  expect(await screen.findByText('Choose your wiki folder')).toBeTruthy()
+  expect(await store.allNotes()).toEqual([])
 })
 
 test('completes a Dropbox redirect', async () => {

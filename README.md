@@ -15,13 +15,13 @@ It is a static web app without a backend. You sign in on Dropbox's own page, cho
 
 ## Set up
 
-1. Create an app in the [Dropbox App Console](https://www.dropbox.com/developers/apps) with **Scoped access** and **Full Dropbox**.
+1. Create an app in the [Dropbox App Console](https://www.dropbox.com/developers/apps) with **Scoped access** and **App folder**. mdread can then only read that one folder, `Apps/<your app>`, so keep your notes there. (**Full Dropbox** also works, and lets you choose any folder.)
 2. Under **Permissions**, enable `files.metadata.read` and `files.content.read`.
 3. Under **Settings**, add the redirect URI `http://localhost:5173/auth/callback`. For a hosted copy, also add `https://<your-host>/auth/callback`.
 4. Copy `.env.example` to `.env.local` and fill in the **app key**. The app secret is not needed.
 5. Run `pnpm install`, then `pnpm dev`, and open http://localhost:5173.
 
-The app key is a public identifier and is visible in the built site. The access token allows reading your whole Dropbox; it is stored only in your browser.
+The app key is a public identifier and is visible in the built site. The access token can only read what the Dropbox app has access to; it is stored only in your browser.
 
 ## Commands
 
