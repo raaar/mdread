@@ -63,7 +63,7 @@ const CONTENT_STORES = ['notes', 'bodies', 'blobs'] as const
 export const isNote = (path: string) => /\.md$/i.test(path)
 
 export async function openStore(name = 'mdread') {
-  const db = await openDB<Schema>(name, 3, {
+  const db = await openDB<Schema>(name, 4, {
     async upgrade(db, oldVersion, _newVersion, tx) {
       if (oldVersion < 1) db.createObjectStore('meta')
       if (oldVersion < 2) {
@@ -72,8 +72,8 @@ export async function openStore(name = 'mdread') {
         db.createObjectStore('bodies')
         db.createObjectStore('blobs')
       }
-      if (oldVersion === 2) {
-        // Icons are now also read from headings: the next sync downloads and parses every note again.
+      if (oldVersion >= 2) {
+        // Icons are now read from headings, also below an introduction: the next sync downloads and parses every note again.
         const notes = tx.objectStore('notes')
         for (const note of await notes.getAll()) await notes.put({ ...note, rev: '' })
       }

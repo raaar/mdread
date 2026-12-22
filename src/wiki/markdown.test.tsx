@@ -23,7 +23,9 @@ describe('reading note details', () => {
     expect(parseNote('# 🇪🇸 Spain').icon).toBe('🇪🇸')
     expect(parseNote('---\nicon: 🌱\n---\n# 🍝 Carbonara').icon).toBe('🌱')
     expect(parseNote('# 2 eggs').icon).toBeUndefined()
-    expect(parseNote('text\n\n# 🍝 Later').icon).toBeUndefined()
+    expect(parseNote('_Derived from: [A](a.md)_\n\n# 🌅 Waking').icon).toBe('🌅')
+    expect(parseNote('## Part\n\n# 🍝 Later').icon).toBeUndefined()
+    expect(parseNote('```\n# 🍝 code\n```').icon).toBeUndefined()
   })
 
   test('survives broken or unusual frontmatter', () => {
@@ -88,6 +90,7 @@ describe('rendering', () => {
 test('the body leaves out frontmatter and a heading that repeats the title', () => {
   expect(noteBody('---\na: 1\n---\n\n# My Note\ntext', 'My note').trim()).toBe('text')
   expect(noteBody('# 🍝 My Note\ntext', 'My note').trim()).toBe('text')
+  expect(noteBody('_Intro_\n\n# 🌅 My Note\ntext', 'My note')).toBe('_Intro_\n\ntext')
   expect(noteBody('# Other\ntext', 'My note')).toBe('# Other\ntext')
 })
 

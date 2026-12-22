@@ -175,12 +175,20 @@ export function localTarget(url: string): string | undefined {
 const EMOJI =
   /^(?:\p{RI}{2}|\p{Extended_Pictographic}\p{EMod}?\uFE0F?(?:\u200D\p{Extended_Pictographic}\p{EMod}?\uFE0F?)*)(?=\s)/u
 
-/** The heading a note starts with, if any. An emoji in front of it is the note's icon, as in `# 🍝 Carbonara`. */
+/**
+ * The top-level heading of a note, if it is the first heading. Some text may come before it.
+ * An emoji in front of it is the note's icon, as in `# 🍝 Carbonara`.
+ */
 function firstHeading(body: string) {
-  const match = /^\s*#[ \t]+(.+?)[ \t#]*(\r?\n|$)/.exec(body)
-  if (!match) return undefined
-  const icon = EMOJI.exec(match[1]!)?.[0]
-  return { icon, text: match[1]!.slice(icon?.length ?? 0).trim(), length: match[0].length }
+  const match = /^ {0,3}(?:(#{1,6})[ \t]+(.+?)[ \t#]*(?:\r?\n|$)|```|~~~)/m.exec(body)
+  if (match?.[1] !== '#') return undefined
+  const icon = EMOJI.exec(match[2]!)?.[0]
+  return {
+    icon,
+    text: match[2]!.slice(icon?.length ?? 0).trim(),
+    before: body.slice(0, match.index),
+    after: body.slice(match.index + match[0].length),
+  }
 }
 
 export function parseNote(text: string): NoteInfo {
@@ -212,11 +220,11 @@ export function parseNote(text: string): NoteInfo {
 }
 
 
-/** The text to display: without frontmatter, and without a first heading that repeats the title. */
+/** The text to display: without frontmatter, and without a top-level heading that repeats the title. */
 export function noteBody(text: string, title: string): string {
   const body = withoutComments(withoutFrontmatter(text))
   const heading = firstHeading(body)
-  return heading && fold(heading.text) === fold(title.trim()) ? body.slice(heading.length) : body
+  return heading && fold(heading.text) === fold(title.trim()) ? heading.before + heading.after : body
 }
 
 /** The part of a note under a heading, for embeds such as `![[Note#Heading]]`; the whole text if there is none. */
