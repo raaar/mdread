@@ -3,7 +3,7 @@ import { Link, Outlet, useCanGoBack, useNavigate, useRouter } from '@tanstack/re
 import { useEffect, type ReactNode } from 'react'
 import css from './app.module.css'
 import { FolderList } from './lists'
-import { useLibrary, useServices, useSetup, useSyncStatus } from './services'
+import { useLibrary, useRecentNotes, useServices, useSetup, useSyncStatus } from './services'
 import { FolderPicker, SignIn } from './setup'
 
 const SYNC_EVERY_MS = 5 * 60_000
@@ -128,8 +128,9 @@ export function FolderPage({ folderKey }: { folderKey: string }) {
 
 export function Home() {
   const library = useLibrary()
+  const recent = useRecentNotes(library)
   const { state, lastSync } = useSyncStatus()
-  if (!library) return null
+  if (!library || !recent) return null
   const emptyText =
     state === 'syncing' ? 'Getting the list of notes…' : lastSync ? 'There are no markdown notes in this folder.' : 'Nothing has been synced yet.'
   return (
@@ -147,7 +148,7 @@ export function Home() {
         </Link>
       </header>
       {library.notes.size === 0 && <p className={css.empty}>{emptyText}</p>}
-      <FolderList folder={library.folder('')!} />
+      <FolderList folder={library.folder('')!} recent={recent} />
       <SyncLine />
     </div>
   )

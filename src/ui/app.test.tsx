@@ -166,6 +166,32 @@ test('a nested folder opens as a page that lists its notes with their emoji', as
   expect(await screen.findByRole('heading', { name: 'Food' })).toBeTruthy()
 })
 
+test('the index starts with the five notes opened last', async () => {
+  const names = ['A', 'B', 'C', 'D', 'E', 'F']
+  await synced(Object.fromEntries(names.map((name) => [`Sub/${name}.md`, 'x'])))
+  for (const name of ['gone', ...names, 'B']) await store.addRecentNote(`${name}.md`)
+  open()
+  await screen.findByRole('heading', { name: 'Recent' })
+  expect(screen.getAllByRole('link', { name: /^[A-F]$/ }).map((link) => link.textContent)).toEqual(['📄B', '📄F', '📄E', '📄D', '📄C'])
+  expect(screen.getByRole('heading', { name: 'All notes' })).toBeTruthy()
+})
+
+test('opening a note adds it to the recent notes, and removing the wiki clears them', async () => {
+  await synced({ 'Sub/One.md': 'Hello' })
+  open()
+  fireEvent.click(await screen.findByRole('link', { name: 'Sub' }))
+  expect(screen.queryByRole('heading', { name: 'Recent' })).toBeNull()
+  fireEvent.click(await screen.findByRole('link', { name: 'One' }))
+  await screen.findByText('Hello')
+  fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+  await screen.findByRole('heading', { name: 'Sub' })
+  fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+  expect(await screen.findByRole('heading', { name: 'Recent' })).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'One' })).toBeTruthy()
+  await store.clearWiki()
+  expect(await store.getMeta('recentNotes')).toBeUndefined()
+})
+
 test('the back arrow of a note opened directly goes to the index', async () => {
   await synced({ 'One.md': 'Hello' })
   open('/n/One.md')

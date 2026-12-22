@@ -8,7 +8,7 @@ import { headingKey, localTarget, noteBody, readUrl, remarkPlugins, safeUrl, sec
 import css from './app.module.css'
 import { FindBar } from './find'
 import { NoteLink } from './lists'
-import { useBody, useLibrary, useServices } from './services'
+import { useBody, useLibrary, useRememberNote, useServices } from './services'
 import { TopBar } from './shell'
 
 const IMAGE_TYPES: Record<string, string> = {
@@ -286,6 +286,7 @@ function OpenNote({ note, library, heading, query }: { note: Note; library: Libr
   const content = useRef<HTMLElement>(null)
   const [finding, setFinding] = useState(query !== undefined)
   const isLoaded = text != null
+  useRememberNote(note.id)
 
   useEffect(() => {
     if (!heading || !isLoaded) return

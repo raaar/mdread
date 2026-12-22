@@ -1,10 +1,10 @@
 import { keepPreviousData, QueryClient, useQuery } from '@tanstack/react-query'
-import { createContext, useContext, useSyncExternalStore } from 'react'
+import { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from 'react'
 import type { Api } from '../dropbox/api'
 import type { Auth } from '../dropbox/auth'
 import type { Store } from '../store/store'
 import { createSync, type Sync } from '../sync/sync'
-import { loadLibrary } from '../wiki/library'
+import { loadLibrary, type Library, type Note } from '../wiki/library'
 import type { Search } from '../wiki/search'
 
 type Parts = { store: Store; auth: Auth; api: Api; search: Search }
@@ -49,6 +49,26 @@ export function useSetup() {
 export function useLibrary() {
   const { store } = useServices()
   return useQuery({ queryKey: ['library'], queryFn: () => loadLibrary(store) }).data ?? undefined
+}
+
+const RECENT_NOTES_SHOWN = 5
+
+/** The notes opened last, newest first; undefined while loading. */
+export function useRecentNotes(library: Library | undefined): Note[] | undefined {
+  const { store } = useServices()
+  const { data } = useQuery({ queryKey: ['recent'], queryFn: async () => (await store.getMeta('recentNotes')) ?? [] })
+  return useMemo(
+    () => library && data?.flatMap((id) => library.notes.get(id) ?? []).slice(0, RECENT_NOTES_SHOWN),
+    [library, data],
+  )
+}
+
+/** Adds a note to the recent notes when it is opened. */
+export function useRememberNote(id: string) {
+  const { store, queryClient } = useServices()
+  useEffect(() => {
+    void store.addRecentNote(id).then((recent) => queryClient.setQueryData(['recent'], recent))
+  }, [id, store, queryClient])
 }
 
 /** The note's text; null while it has not been downloaded. */

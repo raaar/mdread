@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useRef, type ReactNode } from 'react'
-import type { Folder, Note } from '../wiki/library'
+import type { Folder, FolderEntry, Note } from '../wiki/library'
 import css from './app.module.css'
 
 const ROW_HEIGHT = 44
@@ -50,20 +50,30 @@ export function NoteLink({ note, search, children }: { note: Note; search?: { q?
   )
 }
 
-/** What is directly inside a folder. Folders open as pages of their own. */
-export function FolderList({ folder }: { folder: Folder }) {
+type Row = FolderEntry | { kind: 'recent'; key: string; note: Note } | { kind: 'heading'; key: string }
+
+/** What is directly inside a folder, after any recent notes. Folders open as pages of their own. */
+export function FolderList({ folder, recent = [] }: { folder: Folder; recent?: Note[] }) {
+  const rows: Row[] = recent.length
+    ? [
+        { kind: 'heading', key: 'Recent' },
+        ...recent.map((note) => ({ kind: 'recent' as const, key: note.id, note })),
+        { kind: 'heading', key: 'All notes' },
+        ...folder.children,
+      ]
+    : folder.children
   return (
-    <VirtualList id={`folder:${folder.key}`} items={folder.children} itemKey={(entry) => `${entry.kind}:${entry.key}`}>
-      {(entry) =>
-        entry.kind === 'note' ? (
-          <NoteLink note={entry.note} />
-        ) : (
-          <Link to="/f/$folder" params={{ folder: entry.key }} className={css.row}>
+    <VirtualList id={`folder:${folder.key}`} items={rows} itemKey={(row) => `${row.kind}:${row.key}`}>
+      {(row) => {
+        if (row.kind === 'heading') return <h2 className={css.listHeading}>{row.key}</h2>
+        if (row.kind !== 'folder') return <NoteLink note={row.note} />
+        return (
+          <Link to="/f/$folder" params={{ folder: row.key }} className={css.row}>
             <span aria-hidden>📁</span>
-            <span className={css.ellipsis}>{entry.name}</span>
+            <span className={css.ellipsis}>{row.name}</span>
           </Link>
         )
-      }
+      }}
     </VirtualList>
   )
 }

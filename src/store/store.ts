@@ -39,6 +39,8 @@ type Meta = {
   wikiFolder: WikiFolder
   cursor: string
   lastSync: number
+  /** Ids of the notes opened last, newest first. */
+  recentNotes: string[]
 }
 
 interface Schema extends DBSchema {
@@ -50,6 +52,9 @@ interface Schema extends DBSchema {
 }
 
 export type FileChange = ({ kind: 'file' } & FileRecord) | { kind: 'deleted'; pathLower: string }
+
+/** More than are shown, because some may since have been deleted. */
+const RECENT_NOTES_KEPT = 20
 
 const CONTENT_STORES = ['notes', 'bodies', 'blobs'] as const
 
@@ -90,6 +95,16 @@ export async function openStore(name = 'mdread') {
       if (matches) await (next ? tx.store.put(next, 'session') : tx.store.delete('session'))
       await tx.done
       return matches
+    },
+
+    /** Remembers that a note was opened. Returns the new list of recent notes. */
+    async addRecentNote(id: string): Promise<string[]> {
+      const tx = db.transaction('meta', 'readwrite')
+      const stored = ((await tx.store.get('recentNotes')) ?? []) as string[]
+      const recent = [id, ...stored.filter((other) => other !== id)].slice(0, RECENT_NOTES_KEPT)
+      await tx.store.put(recent, 'recentNotes')
+      await tx.done
+      return recent
     },
 
     allFiles: () => db.getAll('files'),
@@ -157,6 +172,7 @@ export async function openStore(name = 'mdread') {
         ...CONTENT_STORES.map((name) => tx.objectStore(name).clear()),
         tx.objectStore('meta').delete('cursor'),
         tx.objectStore('meta').delete('lastSync'),
+        tx.objectStore('meta').delete('recentNotes'),
         tx.done,
       ])
     },

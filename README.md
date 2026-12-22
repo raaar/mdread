@@ -6,6 +6,7 @@ Your markdown notes, in your pocket. mdread is a read-only, offline reader for a
 
 - Browse folders as pages, with an emoji for each note
 - Follow links, backlinks and tags
+- Get back to your recent notes in one tap
 - Search every note, even offline
 
 **[Open mdread](https://raaar.github.io/mdread/)**
