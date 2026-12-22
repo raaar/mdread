@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { useMemo, useRef, useState, type ReactNode } from 'react'
-import { visibleRows, type Library, type Note } from '../wiki/library'
+import { useRef, type ReactNode } from 'react'
+import type { Folder, Note } from '../wiki/library'
 import css from './app.module.css'
 
 const ROW_HEIGHT = 44
@@ -50,39 +50,20 @@ export function NoteLink({ note, search, children }: { note: Note; search?: { q?
   )
 }
 
-const OPEN_KEY = 'mdread:open-folders'
-
-function readOpenFolders(): Set<string> {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(OPEN_KEY) ?? '[]'))
-  } catch {
-    return new Set()
-  }
-}
-
-export function FolderTree({ library }: { library: Library }) {
-  const [open, setOpen] = useState(readOpenFolders)
-  const rows = useMemo(() => visibleRows(library.tree, open), [library, open])
-  const toggle = (key: string) => {
-    const next = new Set(open)
-    if (!next.delete(key)) next.add(key)
-    localStorage.setItem(OPEN_KEY, JSON.stringify([...next]))
-    setOpen(next)
-  }
+/** What is directly inside a folder. Folders open as pages of their own. */
+export function FolderList({ folder }: { folder: Folder }) {
   return (
-    <VirtualList id="tree" items={rows} itemKey={(row) => `${row.kind}:${row.key}`}>
-      {(row) => (
-        <div style={{ paddingLeft: row.depth * 20 }}>
-          {row.kind === 'note' ? (
-            <NoteLink note={row.note} />
-          ) : (
-            <button className={css.row} aria-expanded={open.has(row.key)} onClick={() => toggle(row.key)}>
-              <span aria-hidden className={css.arrow} />
-              <span className={css.ellipsis}>{row.name}</span>
-            </button>
-          )}
-        </div>
-      )}
+    <VirtualList id={`folder:${folder.key}`} items={folder.children} itemKey={(entry) => `${entry.kind}:${entry.key}`}>
+      {(entry) =>
+        entry.kind === 'note' ? (
+          <NoteLink note={entry.note} />
+        ) : (
+          <Link to="/f/$folder" params={{ folder: entry.key }} className={css.row}>
+            <span aria-hidden>📁</span>
+            <span className={css.ellipsis}>{entry.name}</span>
+          </Link>
+        )
+      }
     </VirtualList>
   )
 }

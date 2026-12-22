@@ -17,6 +17,15 @@ describe('reading note details', () => {
     expect(parseNote('---\ntags: a, b c\nalias:\n  - X\n  - 2024\n---\n')).toMatchObject({ tags: ['a', 'b', 'c'], aliases: ['X', '2024'] })
   })
 
+  test('takes the icon from the first heading, unless the frontmatter has one', () => {
+    expect(parseNote('---\ntitle: Carbonara\n---\n\n# 🍝 Carbonara\ntext').icon).toBe('🍝')
+    expect(parseNote('# ❤️‍🔥 Hot').icon).toBe('❤️‍🔥')
+    expect(parseNote('# 🇪🇸 Spain').icon).toBe('🇪🇸')
+    expect(parseNote('---\nicon: 🌱\n---\n# 🍝 Carbonara').icon).toBe('🌱')
+    expect(parseNote('# 2 eggs').icon).toBeUndefined()
+    expect(parseNote('text\n\n# 🍝 Later').icon).toBeUndefined()
+  })
+
   test('survives broken or unusual frontmatter', () => {
     expect(parseNote('---\ntitle: [oops\n---\n#ok').tags).toEqual(['ok'])
     expect(parseNote('---\njust text\n---\n#ok').tags).toEqual(['ok'])
@@ -78,6 +87,7 @@ describe('rendering', () => {
 
 test('the body leaves out frontmatter and a heading that repeats the title', () => {
   expect(noteBody('---\na: 1\n---\n\n# My Note\ntext', 'My note').trim()).toBe('text')
+  expect(noteBody('# 🍝 My Note\ntext', 'My note').trim()).toBe('text')
   expect(noteBody('# Other\ntext', 'My note')).toBe('# Other\ntext')
 })
 

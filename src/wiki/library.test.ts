@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import type { FileRecord, NoteRecord } from '../store/store'
-import { buildLibrary, visibleRows } from './library'
+import { buildLibrary } from './library'
 import { parseNote } from './markdown'
 
 function wiki(notes: Record<string, string>, root = '/Wiki') {
@@ -59,11 +59,13 @@ test('nested tags count under their parents, ignoring case', () => {
   expect(lib.tags.map((t) => [t.name, t.count])).toEqual([['Work', 2], ['Work/Alpha', 1], ['workshop', 1]])
 })
 
-test('shows the tree with folders first and only opened folders expanded', () => {
+test('a folder lists what is directly inside it, folders first', () => {
   const lib = wiki({ 'z.md': '', 'B/x.md': '', 'B/C/y.md': '', 'only/pic.png': '' })
-  const names = (open: string[]) => visibleRows(lib.tree, new Set(open)).map((r) => `${r.depth}:${r.name}`)
-  expect(names([])).toEqual(['0:B', '0:z'])
-  expect(names(['b'])).toEqual(['0:B', '1:C', '1:x', '0:z'])
+  const names = (key: string) => lib.folder(key)?.children.map((entry) => entry.name)
+  expect(names('')).toEqual(['B', 'z'])
+  expect(names('B')).toEqual(['C', 'x'])
+  expect(names('b/c')).toEqual(['y'])
+  expect(names('only')).toBeUndefined()
 })
 
 test('breadcrumbs use the folders inside the wiki', () => {

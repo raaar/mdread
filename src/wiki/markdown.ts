@@ -172,6 +172,17 @@ export function localTarget(url: string): string | undefined {
   return decode(url)
 }
 
+const EMOJI =
+  /^(?:\p{RI}{2}|\p{Extended_Pictographic}\p{EMod}?\uFE0F?(?:\u200D\p{Extended_Pictographic}\p{EMod}?\uFE0F?)*)(?=\s)/u
+
+/** The heading a note starts with, if any. An emoji in front of it is the note's icon, as in `# 🍝 Carbonara`. */
+function firstHeading(body: string) {
+  const match = /^\s*#[ \t]+(.+?)[ \t#]*(\r?\n|$)/.exec(body)
+  if (!match) return undefined
+  const icon = EMOJI.exec(match[1]!)?.[0]
+  return { icon, text: match[1]!.slice(icon?.length ?? 0).trim(), length: match[0].length }
+}
+
 export function parseNote(text: string): NoteInfo {
   const root = parser.runSync(parser.parse(withoutComments(text))) as Root
   const data = readFrontmatter(root)
@@ -192,7 +203,7 @@ export function parseNote(text: string): NoteInfo {
 
   return {
     title: asText(data.title) || undefined,
-    icon: asText(data.icon) || undefined,
+    icon: asText(data.icon) || firstHeading(withoutComments(withoutFrontmatter(text)))?.icon,
     cover: asText(data.cover ?? data.banner) || undefined,
     aliases: asList(data.aliases ?? data.alias, /,/),
     tags: [...tags],
@@ -204,8 +215,8 @@ export function parseNote(text: string): NoteInfo {
 /** The text to display: without frontmatter, and without a first heading that repeats the title. */
 export function noteBody(text: string, title: string): string {
   const body = withoutComments(withoutFrontmatter(text))
-  const heading = /^\s*#[ \t]+(.+?)[ \t#]*(\r?\n|$)/.exec(body)
-  return heading && fold(heading[1]!.trim()) === fold(title.trim()) ? body.slice(heading[0].length) : body
+  const heading = firstHeading(body)
+  return heading && fold(heading.text) === fold(title.trim()) ? body.slice(heading.length) : body
 }
 
 /** The part of a note under a heading, for embeds such as `![[Note#Heading]]`; the whole text if there is none. */

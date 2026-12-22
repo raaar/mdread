@@ -21,7 +21,7 @@ export function TagsPage() {
   if (!library) return null
   return (
     <div className={css.screen}>
-      <TopBar title="Tags" library={library} />
+      <TopBar title="Tags" />
       {library.tags.length === 0 && <p className={css.empty}>No tags yet.</p>}
       <VirtualList id="tags" items={library.tags} itemKey={(tag) => tag.name}>
         {(tag) => <TagLink tag={tag} />}
@@ -36,7 +36,7 @@ export function TagPage({ tag }: { tag: string }) {
   const nested = library.tags.filter((other) => fold(other.name).startsWith(`${fold(tag)}/`))
   return (
     <div className={css.screen}>
-      <TopBar title={`#${tag}`} library={library} />
+      <TopBar title={`#${tag}`} />
       {nested.length > 0 && (
         <div className={`${css.chips} ${css.chipRow}`}>
           {nested.map((other) => (

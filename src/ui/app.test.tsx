@@ -130,7 +130,9 @@ test('signing out returns to the sign-in page and removes the wiki from the devi
 test('opens a note from its folder, follows a wikilink and shows the backlink', async () => {
   await synced({ 'Sub/One.md': 'Go to [[Two|the second]] or [[Nowhere]]', 'Two.md': '---\nicon: 🌙\n---\nHello #topic' })
   open()
-  fireEvent.click(await screen.findByRole('button', { name: /Sub/ }))
+  fireEvent.click(await screen.findByRole('link', { name: /Sub/ }))
+  expect(await screen.findByRole('heading', { name: 'Sub' })).toBeTruthy()
+  expect(screen.queryByRole('link', { name: /Two/ })).toBeNull()
   fireEvent.click(await screen.findByRole('link', { name: /One/ }))
   expect((await screen.findByText('Nowhere')).tagName).toBe('SPAN')
   fireEvent.click(await screen.findByRole('link', { name: 'the second' }))
@@ -152,6 +154,16 @@ test('the back arrow of a note returns to the previous page', async () => {
   expect(await screen.findByRole('heading', { name: 'One' })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Back' }))
   expect(await screen.findByRole('heading', { name: 'Wiki' })).toBeTruthy()
+})
+
+test('a nested folder opens as a page that lists its notes with their emoji', async () => {
+  await synced({ 'Food/Soups/Leek.md': '# 🥣 Leek\nHello' })
+  open()
+  fireEvent.click(await screen.findByRole('link', { name: 'Food' }))
+  fireEvent.click(await screen.findByRole('link', { name: 'Soups' }))
+  expect((await screen.findByRole('link', { name: 'Leek' })).textContent).toBe('🥣Leek')
+  fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+  expect(await screen.findByRole('heading', { name: 'Food' })).toBeTruthy()
 })
 
 test('the back arrow of a note opened directly goes to the index', async () => {

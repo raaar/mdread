@@ -56,14 +56,19 @@ const CONTENT_STORES = ['notes', 'bodies', 'blobs'] as const
 export const isNote = (path: string) => /\.md$/i.test(path)
 
 export async function openStore(name = 'mdread') {
-  const db = await openDB<Schema>(name, 2, {
-    upgrade(db, oldVersion) {
+  const db = await openDB<Schema>(name, 3, {
+    async upgrade(db, oldVersion, _newVersion, tx) {
       if (oldVersion < 1) db.createObjectStore('meta')
       if (oldVersion < 2) {
         db.createObjectStore('files', { keyPath: 'id' }).createIndex('pathLower', 'pathLower')
         db.createObjectStore('notes', { keyPath: 'id' })
         db.createObjectStore('bodies')
         db.createObjectStore('blobs')
+      }
+      if (oldVersion === 2) {
+        // Icons are now also read from headings: the next sync downloads and parses every note again.
+        const notes = tx.objectStore('notes')
+        for (const note of await notes.getAll()) await notes.put({ ...note, rev: '' })
       }
     },
     // Let a newer version of the app in another tab upgrade the database.

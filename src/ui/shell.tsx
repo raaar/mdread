@@ -1,9 +1,8 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Link, Outlet, useCanGoBack, useLocation, useNavigate, useRouter } from '@tanstack/react-router'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import type { Library } from '../wiki/library'
+import { Link, Outlet, useCanGoBack, useNavigate, useRouter } from '@tanstack/react-router'
+import { useEffect, type ReactNode } from 'react'
 import css from './app.module.css'
-import { FolderTree } from './lists'
+import { FolderList } from './lists'
 import { useLibrary, useServices, useSetup, useSyncStatus } from './services'
 import { FolderPicker, SignIn } from './setup'
 
@@ -95,23 +94,10 @@ function BackButton() {
   )
 }
 
-function FoldersButton({ library }: { library: Library }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <>
-      <button className={css.icon} aria-label="Folders" onClick={() => setOpen(true)}>
-        ☰
-      </button>
-      {open && <Drawer library={library} onClose={() => setOpen(false)} />}
-    </>
-  )
-}
-
-/** Shows the folder menu when given a library, and a back arrow otherwise. */
-export function TopBar({ title, library, children }: { title: string; library?: Library; children?: ReactNode }) {
+export function TopBar({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <header className={css.bar}>
-      {library ? <FoldersButton library={library} /> : <BackButton />}
+      <BackButton />
       <span className={css.barTitle}>{title}</span>
       {children}
       <Link to="/search" className={css.barLink}>
@@ -121,32 +107,22 @@ export function TopBar({ title, library, children }: { title: string; library?: 
   )
 }
 
-function Drawer({ library, onClose }: { library: Library; onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  const { href } = useLocation()
-  const openedAt = useRef(href)
-  useEffect(() => dialog.current?.showModal(), [])
-  useEffect(() => {
-    if (href !== openedAt.current) onClose()
-  }, [href, onClose])
+export function FolderPage({ folderKey }: { folderKey: string }) {
+  const library = useLibrary()
+  if (!library) return null
+  const folder = library.folder(folderKey)
   return (
-    <dialog ref={dialog} className={css.drawer} onClose={onClose} onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={css.drawerContent}>
-        <nav className={css.bar}>
-          <Link to="/" className={css.barTitle}>
-            {library.root.name}
-          </Link>
-          <Link to="/tags" className={css.barLink}>
-            Tags
-          </Link>
-          <button className={css.icon} aria-label="Close" onClick={onClose}>
-            ×
-          </button>
-        </nav>
-        <FolderTree library={library} />
-        <SyncLine />
-      </div>
-    </dialog>
+    <div className={css.screen}>
+      <TopBar title="" />
+      {folder ? (
+        <>
+          <h1 className={css.folderTitle}>{folder.name}</h1>
+          <FolderList key={folder.key} folder={folder} />
+        </>
+      ) : (
+        <p className={css.empty}>This folder no longer exists.</p>
+      )}
+    </div>
   )
 }
 
@@ -171,7 +147,7 @@ export function Home() {
         </Link>
       </header>
       {library.notes.size === 0 && <p className={css.empty}>{emptyText}</p>}
-      <FolderTree library={library} />
+      <FolderList folder={library.folder('')!} />
       <SyncLine />
     </div>
   )
@@ -190,7 +166,7 @@ export function Settings() {
   const removeWiki = async () => {
     await sync.reset()
     await store.deleteMeta('wikiFolder')
-    localStorage.removeItem('mdread:open-folders')
+    localStorage.removeItem('mdread:open-folders') // Left by earlier versions.
     queryClient.removeQueries({ queryKey: ['dropbox-folder'] })
     await queryClient.invalidateQueries()
     await navigate({ to: '/' })

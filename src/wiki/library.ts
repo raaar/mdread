@@ -3,9 +3,8 @@ import { isNote, type FileRecord, type NoteRecord, type Store, type WikiFolder }
 
 export type Note = NoteRecord & { name: string; displayTitle: string; path: string }
 
-export type Folder = { kind: 'folder'; key: string; name: string; children: TreeNode[] }
-type TreeNode = Folder | { kind: 'note'; key: string; name: string; note: Note }
-export type Row = TreeNode & { depth: number }
+export type Folder = { kind: 'folder'; key: string; name: string; children: FolderEntry[] }
+export type FolderEntry = Folder | { kind: 'note'; key: string; name: string; note: Note }
 
 const normalize = (text: string) => text.normalize('NFC').toLowerCase()
 const folderOf = (path: string) => path.slice(0, Math.max(0, path.lastIndexOf('/')))
@@ -102,6 +101,7 @@ export function buildLibrary(root: WikiFolder, files: FileRecord[], records: Not
       })
     }
   }
+  const folders = buildFolders(root, notes.values())
   const pick = (ids: Iterable<string> = []) => sortNotes([...ids].map((id) => notes.get(id)!))
 
   return {
@@ -109,7 +109,8 @@ export function buildLibrary(root: WikiFolder, files: FileRecord[], records: Not
     notes,
     resolve,
     file: (id: string) => fileById.get(id),
-    tree: buildTree(root, notes.values()),
+    /** The top folder has the key ''. */
+    folder: (key: string) => folders.get(normalize(key)),
     tags: [...tagged.values()].map(({ name, ids }) => ({ name, count: ids.size })).sort((a, b) => byName.compare(a.name, b.name)),
     backlinks: (id: string) => pick(linkedFrom.get(id)),
     notesTagged: (tag: string) => pick(tagged.get(normalize(tag))?.ids),
@@ -119,7 +120,7 @@ export function buildLibrary(root: WikiFolder, files: FileRecord[], records: Not
 
 export type Library = ReturnType<typeof buildLibrary>
 
-function buildTree(root: WikiFolder, notes: Iterable<Note>): Folder {
+function buildFolders(root: WikiFolder, notes: Iterable<Note>): Map<string, Folder> {
   const top: Folder = { kind: 'folder', key: '', name: root.name, children: [] }
   const folders = new Map([['', top]])
   const folderAt = (path: string): Folder => {
@@ -137,14 +138,7 @@ function buildTree(root: WikiFolder, notes: Iterable<Note>): Folder {
   for (const folder of folders.values()) {
     folder.children.sort((a, b) => (a.kind === b.kind ? byName.compare(a.name, b.name) : a.kind === 'folder' ? -1 : 1))
   }
-  return top
-}
-
-export function visibleRows(folder: Folder, open: ReadonlySet<string>, depth = 0): Row[] {
-  return folder.children.flatMap((node): Row[] => [
-    { ...node, depth },
-    ...(node.kind === 'folder' && open.has(node.key) ? visibleRows(node, open, depth + 1) : []),
-  ])
+  return folders
 }
 
 export async function loadLibrary(store: Store): Promise<Library | null> {

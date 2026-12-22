@@ -14,7 +14,7 @@ import { SearchPage, TagPage, TagsPage } from './browse'
 import { NotePage } from './note'
 import { ServicesContext, type Services } from './services'
 import { Message, SignIn } from './setup'
-import { Home, Reader, Settings } from './shell'
+import { FolderPage, Home, Reader, Settings } from './shell'
 
 const rootRoute = createRootRouteWithContext<Services>()({
   component: Outlet,
@@ -29,6 +29,12 @@ const readerRoute = createRoute({ getParentRoute: () => rootRoute, id: 'reader',
 const homeRoute = createRoute({ getParentRoute: () => readerRoute, path: '/', component: Home })
 const settingsRoute = createRoute({ getParentRoute: () => readerRoute, path: '/settings', component: Settings })
 const tagsRoute = createRoute({ getParentRoute: () => readerRoute, path: '/tags', component: TagsPage })
+
+const folderRoute = createRoute({
+  getParentRoute: () => readerRoute,
+  path: '/f/$folder',
+  component: () => <FolderPage folderKey={folderRoute.useParams().folder} />,
+})
 
 const noteRoute = createRoute({
   getParentRoute: () => readerRoute,
@@ -73,7 +79,7 @@ const callbackRoute = createRoute({
 })
 
 const routeTree = rootRoute.addChildren([
-  readerRoute.addChildren([homeRoute, settingsRoute, tagsRoute, noteRoute, tagRoute, searchRoute]),
+  readerRoute.addChildren([homeRoute, settingsRoute, tagsRoute, folderRoute, noteRoute, tagRoute, searchRoute]),
   signInRoute,
   callbackRoute,
 ])
