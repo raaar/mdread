@@ -271,7 +271,7 @@ export function NotePage({ noteId, heading, query }: { noteId: string; heading?:
   if (!note) {
     return (
       <>
-        <TopBar title="" library={library} />
+        <TopBar title="" />
         <main className={css.page}>
           <p className={css.status}>This note no longer exists.</p>
         </main>
@@ -294,7 +294,7 @@ function OpenNote({ note, library, heading, query }: { note: Note; library: Libr
 
   return (
     <>
-      <TopBar title={[...library.breadcrumbs(note.id), note.displayTitle].join(' / ')} library={library}>
+      <TopBar title={[...library.breadcrumbs(note.id), note.displayTitle].join(' / ')}>
         <button className={css.icon} aria-label="Find in note" onClick={() => setFinding(!finding)}>
           ⌕
         </button>

@@ -140,6 +140,27 @@ test('opens a note from its folder, follows a wikilink and shows the backlink', 
   expect(await within(backlinks).findByRole('link', { name: /One/ })).toBeTruthy()
 })
 
+test('the back arrow of a note returns to the previous page', async () => {
+  await synced({ 'One.md': 'Go to [[Two]]', 'Two.md': 'Hello' })
+  open()
+  fireEvent.click(await screen.findByRole('link', { name: /One/ }))
+  await screen.findByRole('heading', { name: 'One' })
+  fireEvent.click(await screen.findByRole('link', { name: 'Two' }))
+  await screen.findByRole('heading', { name: 'Two' })
+  expect(screen.queryByRole('button', { name: 'Folders' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+  expect(await screen.findByRole('heading', { name: 'One' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+  expect(await screen.findByRole('heading', { name: 'Wiki' })).toBeTruthy()
+})
+
+test('the back arrow of a note opened directly goes to the index', async () => {
+  await synced({ 'One.md': 'Hello' })
+  open('/n/One.md')
+  fireEvent.click(await screen.findByRole('button', { name: 'Back' }))
+  expect(await screen.findByRole('heading', { name: 'Wiki' })).toBeTruthy()
+})
+
 test('a tag opens the list of its notes', async () => {
   await synced({ 'A.md': 'x #work/alpha', 'B.md': '#work' })
   open('/n/A.md')

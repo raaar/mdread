@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Link, Outlet, useLocation, useNavigate } from '@tanstack/react-router'
+import { Link, Outlet, useCanGoBack, useLocation, useNavigate, useRouter } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Library } from '../wiki/library'
 import css from './app.module.css'
@@ -79,19 +79,44 @@ function SyncLine() {
   )
 }
 
-export function TopBar({ title, library, children }: { title: string; library: Library; children?: ReactNode }) {
+/** Returns to the previous page, or to the index when the app was opened on this one. */
+function BackButton() {
+  const { history } = useRouter()
+  const canGoBack = useCanGoBack()
+  const navigate = useNavigate()
+  return (
+    <button
+      className={css.icon}
+      aria-label="Back"
+      onClick={() => (canGoBack ? history.back() : void navigate({ to: '/', replace: true }))}
+    >
+      ‹
+    </button>
+  )
+}
+
+function FoldersButton({ library }: { library: Library }) {
   const [open, setOpen] = useState(false)
   return (
-    <header className={css.bar}>
+    <>
       <button className={css.icon} aria-label="Folders" onClick={() => setOpen(true)}>
         ☰
       </button>
+      {open && <Drawer library={library} onClose={() => setOpen(false)} />}
+    </>
+  )
+}
+
+/** Shows the folder menu when given a library, and a back arrow otherwise. */
+export function TopBar({ title, library, children }: { title: string; library?: Library; children?: ReactNode }) {
+  return (
+    <header className={css.bar}>
+      {library ? <FoldersButton library={library} /> : <BackButton />}
       <span className={css.barTitle}>{title}</span>
       {children}
       <Link to="/search" className={css.barLink}>
         Search
       </Link>
-      {open && <Drawer library={library} onClose={() => setOpen(false)} />}
     </header>
   )
 }
