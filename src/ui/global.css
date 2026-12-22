@@ -1,0 +1,65 @@
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --surface: #f7f7f5;
+  --pressed: #e9e9e6;
+  --line: #e9e9e7;
+  --text: #37352f;
+  --muted: #787774;
+  --danger: #c4383a;
+  --mark: #ffe58f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #191919;
+    --surface: #252525;
+    --pressed: #333333;
+    --line: #2f2f2f;
+    --text: #e6e6e4;
+    --muted: #9b9b9b;
+    --danger: #ff7369;
+    --mark: #6b5a16;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--page); }
+body {
+  margin: 0;
+  color: var(--text);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif;
+}
+#root { max-width: 720px; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; }
+h1, h2, p { margin: 0; }
+
+mark { background: var(--mark); color: inherit; }
+::highlight(find) { background-color: var(--mark); }
+::highlight(find-current) { background-color: #ff9632; color: #000; }
+
+/* Rendered notes. */
+.prose { margin-top: 16px; overflow-wrap: anywhere; }
+.prose > * + *, .prose [data-callout] > * + * { margin-top: 12px; }
+.prose :is(h1, h2, h3, h4, h5, h6) { margin: 28px 0 0; line-height: 1.3; scroll-margin-top: calc(60px + env(safe-area-inset-top)); }
+.prose h1 { font-size: 26px; }
+.prose h2 { font-size: 22px; }
+.prose h3 { font-size: 19px; }
+.prose :is(h4, h5, h6) { font-size: 16px; }
+.prose a:not([class]) { color: inherit; text-decoration-color: var(--muted); text-underline-offset: 3px; }
+.prose img { max-width: 100%; border-radius: 4px; }
+.prose :is(ul, ol) { margin-bottom: 0; padding-left: 24px; }
+.prose li + li, .prose li > :is(ul, ol) { margin-top: 4px; }
+.prose .task-list-item { list-style: none; }
+.prose .task-list-item input { width: 16px; height: 16px; margin: 0 8px 0 -24px; vertical-align: -2px; }
+.prose blockquote { margin: 12px 0 0; padding-left: 14px; border-left: 3px solid var(--text); }
+.prose hr { height: 1px; border: 0; background: var(--line); }
+.prose code { padding: 2px 4px; border-radius: 4px; background: var(--surface); font: 0.875em ui-monospace, Menlo, monospace; }
+.prose pre { margin-bottom: 0; padding: 16px; border-radius: 8px; background: var(--surface); overflow-x: auto; }
+.prose pre code { padding: 0; background: none; overflow-wrap: normal; }
+.prose table { border-collapse: collapse; font-size: 15px; }
+.prose :is(th, td) { min-width: 80px; padding: 8px 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: normal; }
+.prose th { background: var(--surface); font-weight: 600; }
+.prose [data-callout] { padding: 14px 16px; border-radius: 8px; background: var(--callout, var(--surface)); }
+.prose [data-callout-title] { font-weight: 600; }
+.prose :is([data-callout='warning'], [data-callout='caution'], [data-callout='attention'], [data-callout='question']) { --callout: rgb(255 170 0 / 14%); }
+.prose :is([data-callout='danger'], [data-callout='error'], [data-callout='bug'], [data-callout='failure']) { --callout: rgb(235 60 60 / 14%); }
+.prose :is([data-callout='tip'], [data-callout='success'], [data-callout='hint'], [data-callout='important']) { --callout: rgb(40 170 100 / 14%); }
+.prose :is([data-callout='note'], [data-callout='info'], [data-callout='todo'], [data-callout='abstract']) { --callout: rgb(60 130 235 / 12%); }

@@ -1,0 +1,27 @@
+# mdread
+
+A read-only, offline reader for an Obsidian-style markdown wiki stored in Dropbox. Made for the phone.
+
+It is a static web app without a backend. You sign in on Dropbox's own page, choose a folder, and the notes are copied to your device. Nothing is ever written to Dropbox.
+
+## Set up
+
+1. Create an app in the [Dropbox App Console](https://www.dropbox.com/developers/apps) with **Scoped access** and **Full Dropbox**.
+2. Under **Permissions**, enable `files.metadata.read` and `files.content.read`.
+3. Under **Settings**, add the redirect URI `http://localhost:5173/auth/callback`. For a hosted copy, also add `https://<your-host>/auth/callback`.
+4. Copy `.env.example` to `.env.local` and fill in the **app key**. The app secret is not needed.
+5. Run `pnpm install`, then `pnpm dev`, and open http://localhost:5173.
+
+The app key is a public identifier and is visible in the built site. The access token allows reading your whole Dropbox; it is stored only in your browser.
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `pnpm dev` | Runs the app for development (without offline support) |
+| `pnpm build` then `pnpm preview` | Builds and serves the real app, including offline support |
+| `pnpm test` | Runs the tests |
+
+## On an iPhone
+
+Offline support and sign-in need HTTPS, so host the `dist` folder on any static host that serves `index.html` for unknown paths. Open it in Safari, choose **Add to Home Screen**, and sign in from inside the installed app.

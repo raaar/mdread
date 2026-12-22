@@ -1,0 +1,10 @@
+node_modules
+dist
+dev-dist
+.superpowers
+.env.local
+test-results
+playwright-report
+*.tsbuildinfo
+.DS_Store
+.env
