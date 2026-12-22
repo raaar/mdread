@@ -81,6 +81,7 @@ const routeTree = rootRoute.addChildren([
 function createAppRouter(services: Services, history?: RouterHistory) {
   return createRouter({
     routeTree,
+    basepath: import.meta.env.BASE_URL,
     context: services,
     history,
     scrollRestoration: true,

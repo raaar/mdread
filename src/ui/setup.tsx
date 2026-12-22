@@ -21,7 +21,7 @@ export function SignIn() {
   const navigate = useNavigate()
   const [code, setCode] = useState('')
   const signIn = useMutation({
-    mutationFn: async () => window.location.assign(await auth.begin(`${window.location.origin}/auth/callback`)),
+    mutationFn: async () => window.location.assign(await auth.begin(`${window.location.origin}${import.meta.env.BASE_URL}auth/callback`)),
   })
   const codeLink = useMutation({ mutationFn: () => auth.begin() })
   const finish = useMutation({

@@ -22,6 +22,16 @@ The app key is a public identifier and is visible in the built site. The access 
 | `pnpm build` then `pnpm preview` | Builds and serves the real app, including offline support |
 | `pnpm test` | Runs the tests |
 
+## Deploy to GitHub Pages
+
+Every push to `main` tests, builds and publishes the site with [this workflow](.github/workflows/deploy.yml). In your own copy of the repo:
+
+1. Under **Settings → Secrets and variables → Actions**, add a repository secret `VITE_DROPBOX_APP_KEY` with your app key.
+2. Under **Settings → Pages**, set the source to **GitHub Actions**.
+3. In the Dropbox App Console, add the redirect URI `https://<user>.github.io/<repo>/auth/callback`.
+
+To serve the site from a subfolder elsewhere, set `BASE_PATH` when building, for example `BASE_PATH=/mdread pnpm build`.
+
 ## On an iPhone
 
 Offline support and sign-in need HTTPS, so host the `dist` folder on any static host that serves `index.html` for unknown paths. Open it in Safari, choose **Add to Home Screen**, and sign in from inside the installed app.
