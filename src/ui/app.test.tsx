@@ -7,6 +7,7 @@ import { createAuth } from '../dropbox/auth'
 import { parseNote } from '../wiki/markdown'
 import { createSearch } from '../wiki/search'
 import { App } from './app'
+import { editLink } from './edit-link'
 import { createServices } from './services'
 
 const folder = (path: string): Entry => ({ kind: 'folder', id: path, name: path.split('/').at(-1)!, path })
@@ -362,4 +363,18 @@ test('find in note does not scroll back when the note changes', async () => {
   expect(log).toEqual([])
   fireEvent.click(screen.getByRole('button', { name: 'Next match' }))
   await waitFor(() => expect(log).toEqual(['word two']))
+})
+
+test('a note links to a Claude session that is ready to edit it', async () => {
+  await synced({ 'Sub/Q&A #1 é.md': 'Hello' })
+  open('/n/' + encodeURIComponent('Q&A #1 é.md'))
+  const link = await screen.findByRole('link', { name: 'Edit with Claude' })
+  const url = new URL(link.getAttribute('href')!)
+  expect(url.origin + url.pathname).toBe('https://claude.ai/code/new')
+  expect(url.searchParams.get('q')).toContain('"/Apps/mdread/Wiki/Sub/Q&A #1 é.md"')
+  expect(url.search).not.toContain('+')
+})
+
+test('the edit link does not repeat the app folder when the path already has it', () => {
+  expect(decodeURIComponent(editLink('/Apps/mdread/wiki/A.md'))).toContain('"/Apps/mdread/wiki/A.md"')
 })

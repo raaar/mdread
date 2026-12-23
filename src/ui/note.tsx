@@ -6,6 +6,7 @@ import type { FileRecord } from '../store/store'
 import type { Library, Note } from '../wiki/library'
 import { headingKey, localTarget, noteBody, readUrl, remarkPlugins, safeUrl, sectionOf, splitTarget } from '../wiki/markdown'
 import css from './app.module.css'
+import { editLink } from './edit-link'
 import { FindBar } from './find'
 import { NoteLink } from './lists'
 import { useBody, useLibrary, useRememberNote, useServices } from './services'
@@ -286,6 +287,7 @@ function OpenNote({ note, library, heading, query }: { note: Note; library: Libr
   const content = useRef<HTMLElement>(null)
   const [finding, setFinding] = useState(query !== undefined)
   const isLoaded = text != null
+  const file = library.file(note.id)
   useRememberNote(note.id)
 
   useEffect(() => {
@@ -299,6 +301,11 @@ function OpenNote({ note, library, heading, query }: { note: Note; library: Libr
         <button className={css.icon} aria-label="Find in note" onClick={() => setFinding(!finding)}>
           ⌕
         </button>
+        {file && (
+          <a className={css.icon} aria-label="Edit with Claude" href={editLink(file.path)} target="_blank" rel="noreferrer">
+            ✎
+          </a>
+        )}
       </TopBar>
       {finding && isLoaded && <FindBar content={content} initial={query ?? ''} onClose={() => setFinding(false)} />}
       <main className={css.page}>
