@@ -8,10 +8,11 @@ Your markdown notes, in your pocket. mdread is a read-only, offline reader for a
 - Follow links, backlinks and tags
 - Get back to your recent notes in one tap
 - Search every note, even offline
+- Tap ✎ on a note to ask Claude to edit it
 
 **[Open mdread](https://raaar.github.io/mdread/)**
 
-It is a static web app without a backend. You sign in on Dropbox's own page, choose a folder, and the notes are copied to your device. Nothing is ever written to Dropbox.
+It is a static web app without a backend. You sign in on Dropbox's own page, choose a folder, and the notes are copied to your device. mdread itself never writes to Dropbox.
 
 ## Set up
 
@@ -22,6 +23,12 @@ It is a static web app without a backend. You sign in on Dropbox's own page, cho
 5. Run `pnpm install`, then `pnpm dev`, and open http://localhost:5173.
 
 The app key is a public identifier and is visible in the built site. The access token can only read what the Dropbox app has access to; it is stored only in your browser.
+
+## Edit with Claude
+
+The ✎ button on a note opens a new [Claude Code](https://claude.ai/code) session with the note's path filled in. Add what to change and send it. Claude makes the edit through its own Dropbox connector, and mdread picks it up the next time it syncs, which includes every time you return to it.
+
+The request is set in [`edit-link.ts`](src/ui/edit-link.ts). It names a personal `notes-wiki` skill, which tells Claude where the notes are in Dropbox. With app-folder access, the path starts below the app's folder.
 
 ## Commands
 

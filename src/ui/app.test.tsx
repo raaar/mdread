@@ -363,3 +363,13 @@ test('find in note does not scroll back when the note changes', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Next match' }))
   await waitFor(() => expect(log).toEqual(['word two']))
 })
+
+test('a note links to a Claude session that is ready to edit it', async () => {
+  await synced({ 'Sub/Q&A #1 é.md': 'Hello' })
+  open('/n/' + encodeURIComponent('Q&A #1 é.md'))
+  const link = await screen.findByRole('link', { name: 'Edit with Claude' })
+  const url = new URL(link.getAttribute('href')!)
+  expect(url.origin + url.pathname).toBe('https://claude.ai/code/new')
+  expect(url.searchParams.get('q')).toContain('"/Wiki/Sub/Q&A #1 é.md"')
+  expect(url.search).not.toContain('+')
+})
